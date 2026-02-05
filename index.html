@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Para Jully</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #010012;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    cursor: pointer;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<!-- Música -->
+<audio id="music" src="https://cdn.pixabay.com/download/audio/2023/03/20/audio_0e96216e3d.mp3?filename=sparkle-epic-10939.mp3" loop></audio>
+
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+// Redimensionamento
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+// Música ativada ao toque
+const music = document.getElementById("music");
+let musicStarted = false;
+function startMusic() {
+  if(!musicStarted){
+    music.play();
+    musicStarted = true;
+  }
+}
+document.body.addEventListener("click", startMusic);
+document.body.addEventListener("touchstart", startMusic);
+
+// Sparks
+let sparks = [];
+function criarSpark() {
+  sparks.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: 2 + Math.random()*2,
+    alpha: 1,
+    speed: 0.005 + Math.random()*0.005
+  });
+}
+for(let i=0;i<120;i++) criarSpark();
+
+// Flores e gramas
+let flowers = [];
+let grasses = [];
+let grow = 0;
+for (let i = 0; i < 3; i++) {
+  flowers.push({
+    x: canvas.width/2 + (i-1)*140,
+    y: canvas.height*0.75,
+    h: 0
+  });
+}
+for(let i=0;i<25;i++) grasses.push({x: Math.random()*canvas.width, h:0});
+
+// Funções de desenho
+function drawSparks() {
+  sparks.forEach(s => {
+    ctx.fillStyle = `rgba(180,220,255,${s.alpha})`;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fill();
+    s.alpha -= s.speed;
+    if(s.alpha<=0){
+      s.x = Math.random()*canvas.width;
+      s.y = Math.random()*canvas.height;
+      s.alpha = 1;
+    }
+  });
+}
+
+function drawFlower(f){
+  ctx.strokeStyle = "#50c0ff"; // caule azul
+  ctx.lineWidth = 4;
+  ctx.shadowColor = "#80e0ff";
+  ctx.shadowBlur = 15;
+  ctx.beginPath();
+  ctx.moveTo(f.x,f.y);
+  ctx.lineTo(f.x,f.y-f.h);
+  ctx.stroke();
+
+  if(f.h > 100){
+    ctx.fillStyle = "#80e0ff";
+    for(let i=0;i<6;i++){
+      let a = i*Math.PI/3;
+      ctx.beginPath();
+      ctx.ellipse(
+        f.x + Math.cos(a)*20,
+        f.y - f.h + Math.sin(a)*10,
+        20,12,a,0,Math.PI*2
+      );
+      ctx.fill();
+    }
+    ctx.fillStyle="#c0f0ff";
+    ctx.beginPath();
+    ctx.arc(f.x,f.y-f.h,8,0,Math.PI*2);
+    ctx.fill();
+  }
+  ctx.shadowBlur=0;
+}
+
+function drawGrass(g){
+  ctx.strokeStyle = "#4ae07f";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(g.x,canvas.height);
+  ctx.lineTo(g.x,canvas.height - g.h);
+  ctx.stroke();
+}
+
+function drawText(){
+  ctx.font = "32px Segoe UI";
+  ctx.fillStyle="#80e0ff";
+  ctx.textAlign="center";
+  ctx.shadowColor="#a0f0ff";
+  ctx.shadowBlur=20;
+  let lines = [
+    "Você é muito especial pra mim Jully,",
+    "eu te amo, nunca se esqueça disso 🩵"
+  ];
+  lines.forEach((line,i)=>{
+    ctx.fillText(line,canvas.width/2,canvas.height*0.1 + i*40);
+  });
+  ctx.shadowBlur=0;
+}
+
+// Animação
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // Fundo gradiente
+  let grad = ctx.createRadialGradient(canvas.width/2,canvas.height/2,100,canvas.width/2,canvas.height/2,canvas.width);
+  grad.addColorStop(0,"#1a0033");
+  grad.addColorStop(1,"#010012");
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  drawSparks();
+
+  if(grow < 160){
+    grow += 0.4;
+    flowers.forEach(f => f.h = grow);
+    grasses.forEach(g=>{
+      if(g.h<50) g.h+=0.25;
+    });
+  }
+
+  flowers.forEach(drawFlower);
+  grasses.forEach(drawGrass);
+
+  if(grow>140) drawText();
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
